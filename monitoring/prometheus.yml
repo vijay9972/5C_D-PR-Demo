@@ -1,0 +1,10 @@
+# Prometheus configuration for scraping the FastAPI metrics endpoint.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'disaster-response-api'
+    metrics_path: /metrics
+    static_configs:
+      # Adjust host if API runs inside Minikube or Docker network.
+      - targets: ['host.docker.internal:5000']

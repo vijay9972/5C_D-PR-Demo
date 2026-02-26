@@ -1,0 +1,46 @@
+# Main Kubernetes deployment with 2 replicas for high availability.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: disaster-response-api
+  labels:
+    app: disaster-response-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: disaster-response-api
+  template:
+    metadata:
+      labels:
+        app: disaster-response-api
+    spec:
+      containers:
+        - name: disaster-response-api
+          # Replace with your Docker Hub image for real deployment.
+          image: your-dockerhub-username/disaster-response-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: disaster-response-config
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"

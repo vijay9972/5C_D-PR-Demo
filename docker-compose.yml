@@ -1,0 +1,13 @@
+# Docker Compose for running the demo API locally.
+version: '3.9'
+services:
+  disaster-api:
+    # Build image from local Dockerfile.
+    build: .
+    container_name: disaster-api
+    ports:
+      # Map host port 5000 to container port 5000.
+      - "5000:5000"
+    environment:
+      # Environment variable placeholder for future configs.
+      - APP_ENV=local
