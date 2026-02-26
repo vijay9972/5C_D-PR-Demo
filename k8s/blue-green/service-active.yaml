@@ -1,0 +1,14 @@
+# Service that can switch traffic between blue and green deployments.
+apiVersion: v1
+kind: Service
+metadata:
+  name: disaster-response-active
+spec:
+  selector:
+    app: disaster-response-api
+    version: blue
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5000
+  type: NodePort

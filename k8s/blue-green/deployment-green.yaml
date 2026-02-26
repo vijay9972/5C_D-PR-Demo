@@ -1,0 +1,25 @@
+# Green deployment variant for blue-green release strategy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: disaster-response-api-green
+  labels:
+    app: disaster-response-api
+    version: green
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: disaster-response-api
+      version: green
+  template:
+    metadata:
+      labels:
+        app: disaster-response-api
+        version: green
+    spec:
+      containers:
+        - name: disaster-response-api
+          image: your-dockerhub-username/disaster-response-api:green
+          ports:
+            - containerPort: 5000

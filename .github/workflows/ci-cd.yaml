@@ -1,0 +1,54 @@
+# GitHub Actions CI/CD pipeline for demo deployment automation.
+name: CI-CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout repository contents.
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Install Python runtime for FastAPI tests.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Install project dependencies.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r app/requirements.txt
+
+      # Run basic tests to validate API behavior.
+      - name: Run tests
+        run: pytest app/tests -q
+
+      # Build Docker image tagged by commit SHA.
+      - name: Build Docker image
+        run: docker build -t disaster-response-api:${{ github.sha }} .
+
+      # Log in to Docker Hub (uses repository secrets).
+      - name: Docker Hub login
+        run: echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+
+      # Tag and push image to Docker Hub (placeholder repo).
+      - name: Push Docker image
+        run: |
+          docker tag disaster-response-api:${{ github.sha }} ${{ secrets.DOCKERHUB_USERNAME }}/disaster-response-api:latest
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/disaster-response-api:latest
+
+      # Simulate Kubernetes deploy command for demo flow.
+      - name: Simulate Kubernetes deployment
+        run: |
+          echo "kubectl apply -f k8s/configmap.yaml"
+          echo "kubectl apply -f k8s/deployment.yaml"
+          echo "kubectl apply -f k8s/service.yaml"
+          echo "kubectl apply -f k8s/autoscaler.yaml"

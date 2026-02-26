@@ -1,0 +1,8 @@
+# ConfigMap holding non-sensitive environment values for the app.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: disaster-response-config
+data:
+  APP_ENV: "kubernetes"
+  LOG_LEVEL: "INFO"
